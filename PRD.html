@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>听障沟通助手 - PRD 文档</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #1a1a1a; border-bottom: 3px solid #07c160; padding-bottom: 15px; }
+        h2 { color: #333; border-left: 4px solid #07c160; padding-left: 15px; margin-top: 30px; }
+        h3 { color: #555; margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #07c160; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: "Consolas", monospace; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 6px; overflow-x: auto; }
+        .meta { color: #888; font-size: 14px; margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 听障沟通助手 - PRD 文档</h1>
+
+        <h2>1. 产品概述</h2>
+        <p><strong>产品名称</strong>：听障沟通助手（暂定）</p>
+        <p><strong>产品定位</strong>：面向听障群体的微信小程序，通过实时语音识别技术，打破听障人士与健听人之间的沟通壁垒。</p>
+        <p><strong>核心价值</strong>：让沟通无门槛，双向实时转换，秒懂彼此。</p>
+
+        <h2>2. 目标用户</h2>
+        <table>
+            <tr><th>用户类型</th><th>使用场景</th><th>核心需求</th></tr>
+            <tr><td><strong>听障人士</strong></td><td>与健听人面对面交流</td><td>看清对方说话内容（语音→文字）</td></tr>
+            <tr><td><strong>健听人</strong></td><td>与听障人士交流</td><td>快速理解听障人士的表达（语音输入即可）</td></tr>
+        </table>
+
+        <h2>3. 核心功能</h2>
+        <h3>3.1 语音识别转文字（核心）</h3>
+        <table>
+            <tr><th>功能点</th><th>描述</th></tr>
+            <tr><td>实时录音</td><td>调用微信小程序麦克风，持续采集语音</td></tr>
+            <tr><td>Vosk 识别</td><td>本地/服务器部署 Vosk 引擎，实时转写</td></tr>
+            <tr><td>文字展示</td><td>大字体、高对比度，实时滚动显示</td></tr>
+            <tr><td>多语言支持</td><td>优先中文普通话，后续扩展方言/英语</td></tr>
+        </table>
+
+        <h3>3.2 文字转语音（可选辅助）</h3>
+        <table>
+            <tr><th>功能点</th><th>描述</th></tr>
+            <tr><td>TTS 合成</td><td>文字转语音，帮助听障人士"发声"</td></tr>
+            <tr><td>语速调节</td><td>支持快/中/慢三档</td></tr>
+        </table>
+
+        <h3>3.3 对话模式</h3>
+        <table>
+            <tr><th>模式</th><th>说明</th></tr>
+            <tr><td><strong>单向模式</strong></td><td>仅识别一方语音（默认）</td></tr>
+            <tr><td><strong>双向模式</strong></td><td>双方轮流说话，自动切换识别</td></tr>
+        </table>
+
+        <h2>4. 技术架构</h2>
+        <pre>
+┌─────────────────────────────────────────────────────────┐
+│                    微信小程序端                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐ │
+│  │  录音模块   │  │  文字展示   │  │   TTS 播放      │ │
+│  └─────────────┘  └─────────────┘  └─────────────────┘ │
+└─────────────────────────────────────────────────────────┘
+                           │
+                           ▼
+┌─────────────────────────────────────────────────────────┐
+│                    后端服务 (Python)                     │
+│  ┌─────────────────────────────────────────────────────┐│
+│  │              Vosk 语音识别引擎                       ││
+│  │   - 中文普通话模型 (vosk-model-cn)                  ││
+│  │   - 实时流式识别                                    ││
+│  │   - 准确率优化 (降噪、语速适配)                     ││
+│  └─────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────┐│
+│  │              WebSocket 服务                          ││
+│  │   - 实时接收音频流                                  ││
+│  │   - 实时返回识别结果                                ││
+│  └─────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────┘
+        </pre>
+
+        <h2>5. 准确率保障方案</h2>
+        <table>
+            <tr><th>措施</th><th>说明</th></tr>
+            <tr><td><strong>优质模型</strong></td><td>使用 Vosk 官方中文大模型 (约 2GB)，准确率 &gt;95%</td></tr>
+            <tr><td><strong>降噪处理</strong></td><td>集成 webrtc-noise 预处理，减少环境噪音干扰</td></tr>
+            <tr><td><strong>语速适配</strong></td><td>支持 0.5x-2.0x 语速识别，适配不同说话习惯</td></tr>
+            <tr><td><strong>上下文优化</strong></td><td>基于对话场景的词库优化（日常用语优先）</td></tr>
+            <tr><td><strong>离线可用</strong></td><td>Vosk 支持离线识别，无网络也能用</td></tr>
+        </table>
+
+        <h2>6. 开发计划</h2>
+        <table>
+            <tr><th>阶段</th><th>内容</th><th>周期</th></tr>
+            <tr><td><strong>Phase 1</strong></td><td>Vosk 环境搭建 + 基础识别 Demo</td><td>3 天</td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>WebSocket 服务 + 小程序对接</td><td>5 天</td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>准确率优化 + 降噪处理</td><td>3 天</td></tr>
+            <tr><td><strong>Phase 4</strong></td><td>UI 完善 + 测试上线</td><td>4 天</td></tr>
+        </table>
+
+        <h2>7. 技术栈</h2>
+        <table>
+            <tr><th>组件</th><th>技术选型</th></tr>
+            <tr><td>后端</td><td>Python 3.14</td></tr>
+            <tr><td>语音识别</td><td>Vosk (vosk-model-cn-0.22)</td></tr>
+            <tr><td>WebSocket</td><td>websockets / FastAPI</td></tr>
+            <tr><td>前端</td><td>微信小程序原生</td></tr>
+            <tr><td>部署</td><td>本地服务器 / 云服务器</td></tr>
+        </table>
+
+        <h2>8. 风险与应对</h2>
+        <table>
+            <tr><th>风险</th><th>应对措施</th></tr>
+            <tr><td>识别准确率低</td><td>使用大模型 + 降噪预处理</td></tr>
+            <tr><td>实时性差</td><td>WebSocket 流式传输，降低延迟</td></tr>
+            <tr><td>环境噪音干扰</td><td>webrtc-noise 降噪 + 用户提示</td></tr>
+            <tr><td>小程序音频限制</td><td>遵循微信音频 API 规范，测试兼容性</td></tr>
+        </table>
+
+        <h2>9. 成功指标</h2>
+        <table>
+            <tr><th>指标</th><th>目标值</th></tr>
+            <tr><td>识别准确率</td><td>≥95% (安静环境)</td></tr>
+            <tr><td>识别延迟</td><td>≤500ms</td></tr>
+            <tr><td>用户满意度</td><td>≥4.5/5</td></tr>
+        </table>
+
+        <p class="meta">文档创建时间：2026-03-15</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Vosk 语音识别
+vosk>=0.3.45
+
+# WebSocket 服务
+websockets>=12.0
+
+# 音频处理
+pyaudio>=0.2.14
+
+# HTTP 服务（可选）
+fastapi>=0.109.0
+uvicorn>=0.27.0
